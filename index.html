@@ -1,0 +1,1379 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Учим буквы - Интерактивные флеш-карточки</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Comic+Neue:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-color: #FFB74D;
+            --secondary-color: #FF9800;
+            --accent-color: #E65100;
+            --text-color: #3E2723;
+            --light-color: #FFF3E0;
+            --correct-color: #4CAF50;
+            --wrong-color: #F44336;
+            --card-color: #FFECB3;
+            --button-color: #FF9800;
+            --progress-color: #FFA726;
+        }
+
+        body {
+            font-family: 'Comic Neue', 'Comic Sans MS', cursive, sans-serif;
+            background: linear-gradient(135deg, #FFF9C4 0%, #FFECB3 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 8px;
+            color: var(--text-color);
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 850px;
+            width: 100%;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 8px;
+            width: 100%;
+        }
+
+        h1 {
+            color: var(--accent-color);
+            font-size: 1.7rem;
+            text-shadow: 2px 2px 0 rgba(0,0,0,0.1);
+            margin-bottom: 5px;
+            letter-spacing: 1px;
+        }
+
+        .subtitle {
+            font-size: 1.1rem;
+            color: var(--secondary-color);
+            margin-bottom: 10px;
+        }
+
+        .game-container {
+            position: relative;
+            width: 100%;
+            min-height: 360px;
+            margin-bottom: 12px;
+        }
+
+        .card {
+            background-color: var(--card-color);
+            border-radius: 12px;
+            box-shadow: 0 5px 12px rgba(0, 0, 0, 0.15);
+            padding: 15px;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            min-height: 360px;
+            border: 4px solid var(--secondary-color);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card.active {
+            display: flex;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .card-header {
+            text-align: center;
+            width: 100%;
+            margin-bottom: 8px;
+        }
+
+        .card-title {
+            font-size: 1.4rem;
+            color: var(--accent-color);
+            margin-bottom: 4px;
+        }
+
+        .card-question {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--text-color);
+            text-align: center;
+            margin: 10px 0;
+            line-height: 1.2;
+        }
+
+        .card-content {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            flex-grow: 1;
+            justify-content: center;
+        }
+
+        .question-mark-btn {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background-color: var(--button-color);
+            border: none;
+            color: white;
+            font-size: 3.2rem;
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 10px auto;
+            box-shadow: 0 4px 0 var(--accent-color);
+            transition: all 0.2s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .question-mark-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 0 var(--accent-color);
+        }
+
+        .question-mark-btn:active {
+            transform: translateY(1px);
+            box-shadow: 0 3px 0 var(--accent-color);
+        }
+
+        .question-mark-btn.clicked {
+            animation: pulse 0.5s;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+
+        .letter-result {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            animation: zoomIn 0.5s ease;
+        }
+
+        @keyframes zoomIn {
+            from { transform: scale(0.5); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        .big-letter {
+            font-size: 5.5rem;
+            font-weight: 900;
+            color: var(--text-color);
+            text-shadow: 3px 3px 0 rgba(0,0,0,0.1);
+            line-height: 1;
+            margin-bottom: 8px;
+        }
+
+        .letter-image {
+            font-size: 2.8rem;
+            margin-bottom: 10px;
+        }
+
+        .poem {
+            font-size: 1rem;
+            text-align: center;
+            line-height: 1.4;
+            margin-top: 10px;
+            max-width: 500px;
+            white-space: pre-line;
+            color: var(--text-color);
+        }
+
+        .letters-container {
+            display: grid;
+            grid-template-columns: repeat(11, 1fr);
+            gap: 6px;
+            width: 100%;
+            margin: 15px 0;
+            justify-items: center;
+        }
+
+        @media (max-width: 1024px) {
+            .letters-container {
+                grid-template-columns: repeat(8, 1fr);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .letters-container {
+                grid-template-columns: repeat(6, 1fr);
+            }
+        }
+
+        @media (max-width: 480px) {
+            .letters-container {
+                grid-template-columns: repeat(4, 1fr);
+            }
+        }
+
+        .letter-btn {
+            width: 55px;
+            height: 55px;
+            border-radius: 12px;
+            background-color: var(--button-color);
+            border: none;
+            color: white;
+            font-size: 2rem;
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 3px 0 var(--accent-color);
+            transition: all 0.2s;
+            animation: wiggle 3s infinite;
+            animation-delay: calc(var(--i) * 0.1s);
+        }
+
+        @keyframes wiggle {
+            0%, 100% { transform: rotate(0deg); }
+            25% { transform: rotate(2deg); }
+            75% { transform: rotate(-2deg); }
+        }
+
+        .letter-btn:hover {
+            transform: translateY(-3px) scale(1.1);
+            box-shadow: 0 5px 0 var(--accent-color);
+        }
+
+        .letter-btn:active {
+            transform: translateY(1px);
+            box-shadow: 0 2px 0 var(--accent-color);
+        }
+
+        .letter-btn.correct {
+            background-color: var(--correct-color);
+            box-shadow: 0 3px 0 #2E7D32;
+            animation: none;
+            transform: scale(1.1);
+        }
+
+        .letter-btn.wrong {
+            background-color: var(--wrong-color);
+            box-shadow: 0 3px 0 #C62828;
+            animation: none;
+        }
+
+        .letter-btn.disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            animation: none;
+        }
+
+        .instructions {
+            font-size: 1.1rem;
+            text-align: center;
+            line-height: 1.4;
+            margin: 12px 0;
+            color: var(--text-color);
+            max-width: 600px;
+        }
+
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            margin-top: 12px;
+            width: 100%;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 8px 16px;
+            border-radius: 25px;
+            border: none;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            min-width: 160px;
+            box-shadow: 0 3px 0 rgba(0,0,0,0.2);
+        }
+
+        .btn-primary {
+            background-color: var(--secondary-color);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--accent-color);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 0 rgba(0,0,0,0.2);
+        }
+
+        .btn-secondary {
+            background-color: var(--light-color);
+            color: var(--text-color);
+            border: 2px solid var(--secondary-color);
+        }
+
+        .btn-secondary:hover {
+            background-color: #FFE082;
+            transform: translateY(-2px);
+        }
+
+        .btn:active {
+            transform: translateY(1px);
+            box-shadow: 0 2px 0 rgba(0,0,0,0.2);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: 0 3px 0 rgba(0,0,0,0.2);
+        }
+
+        .progress-container {
+            width: 100%;
+            margin: 12px 0 15px;
+            position: relative;
+        }
+
+        .progress-info {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 6px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            color: var(--accent-color);
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 18px;
+            background-color: var(--light-color);
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: inset 0 1px 3px rgba(0,0,0,0.2);
+            position: relative;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--progress-color), var(--secondary-color));
+            width: 0%;
+            border-radius: 10px;
+            transition: width 0.5s ease;
+        }
+
+        .progress-slider {
+            position: absolute;
+            top: -6px;
+            left: 0%;
+            transform: translateX(-50%);
+            width: 30px;
+            height: 35px;
+            background-color: var(--accent-color);
+            border-radius: 50% 50% 0 0;
+            box-shadow: 0 -3px 6px rgba(0,0,0,0.2);
+            transition: left 0.5s ease;
+            z-index: 2;
+        }
+
+        .progress-slider::after {
+            content: '';
+            position: absolute;
+            width: 14px;
+            height: 14px;
+            background-color: white;
+            border-radius: 50%;
+            top: 3px;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        .counter {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: var(--accent-color);
+            text-align: center;
+            margin: 10px 0;
+        }
+
+        .attempts {
+            font-size: 0.9rem;
+            color: var(--accent-color);
+            margin-top: 6px;
+            text-align: center;
+        }
+
+        .results-screen {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 20px;
+            background-color: var(--card-color);
+            border-radius: 12px;
+            box-shadow: 0 5px 12px rgba(0, 0, 0, 0.15);
+            border: 4px solid var(--secondary-color);
+            min-height: 360px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .results-screen.active {
+            display: flex;
+        }
+
+        .results-title {
+            font-size: 2.5rem;
+            color: var(--accent-color);
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 0 rgba(0,0,0,0.1);
+            z-index: 2;
+        }
+
+        .results-score {
+            font-size: 1.7rem;
+            color: var(--text-color);
+            margin-bottom: 15px;
+            z-index: 2;
+        }
+
+        .results-feedback {
+            font-size: 1.4rem;
+            color: var(--text-color);
+            margin-bottom: 20px;
+            max-width: 500px;
+            line-height: 1.3;
+            z-index: 2;
+        }
+
+        .stars-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .star {
+            position: absolute;
+            font-size: 1.5rem;
+            opacity: 0;
+        }
+
+        footer {
+            margin-top: 10px;
+            text-align: center;
+            color: var(--accent-color);
+            font-size: 0.85rem;
+            padding: 5px;
+            width: 100%;
+        }
+
+        /* Адаптивность для компьютера */
+        @media (min-width: 1025px) {
+            .container {
+                max-width: 900px;
+            }
+            
+            h1 {
+                font-size: 1.8rem;
+            }
+            
+            .card {
+                min-height: 380px;
+                padding: 18px;
+            }
+            
+            .question-mark-btn {
+                width: 85px;
+                height: 85px;
+                font-size: 3.5rem;
+            }
+            
+            .big-letter {
+                font-size: 6rem;
+            }
+            
+            .letter-btn {
+                width: 60px;
+                height: 60px;
+                font-size: 2.2rem;
+            }
+            
+            .poem {
+                font-size: 1.1rem;
+            }
+        }
+
+        /* Адаптивность для планшета */
+        @media (max-width: 1024px) and (min-width: 769px) {
+            h1 { font-size: 1.6rem; }
+            .card-question { font-size: 1.4rem; }
+            .big-letter { font-size: 5rem; }
+            .question-mark-btn { width: 75px; height: 75px; font-size: 3rem; }
+            .letter-btn { width: 52px; height: 52px; font-size: 1.9rem; }
+            .poem { font-size: 0.95rem; }
+        }
+
+        /* Адаптивность для телефона */
+        @media (max-width: 768px) {
+            h1 { font-size: 1.5rem; }
+            .subtitle { font-size: 1rem; }
+            .card { padding: 12px; min-height: 340px; }
+            .card-question { font-size: 1.3rem; }
+            .big-letter { font-size: 4.5rem; }
+            .question-mark-btn { width: 70px; height: 70px; font-size: 2.8rem; }
+            .letter-btn { width: 48px; height: 48px; font-size: 1.7rem; }
+            .poem { font-size: 0.9rem; }
+            .btn { padding: 7px 14px; font-size: 0.95rem; min-width: 150px; }
+            .instructions { font-size: 1rem; }
+        }
+
+        @media (max-width: 480px) {
+            h1 { font-size: 1.3rem; }
+            .card { padding: 10px; min-height: 320px; }
+            .card-question { font-size: 1.2rem; }
+            .big-letter { font-size: 4rem; }
+            .question-mark-btn { width: 65px; height: 65px; font-size: 2.5rem; }
+            .letter-btn { width: 45px; height: 45px; font-size: 1.6rem; }
+            .poem { font-size: 0.85rem; }
+            .btn { padding: 6px 12px; font-size: 0.9rem; min-width: 140px; }
+            .instructions { font-size: 0.95rem; }
+            .controls { flex-direction: column; align-items: center; }
+            .results-title { font-size: 2.2rem; }
+            .results-score { font-size: 1.5rem; }
+            .results-feedback { font-size: 1.2rem; }
+        }
+
+        @media (max-width: 360px) {
+            h1 { font-size: 1.2rem; }
+            .card-question { font-size: 1.1rem; }
+            .big-letter { font-size: 3.5rem; }
+            .letter-btn { width: 42px; height: 42px; font-size: 1.5rem; }
+            .poem { font-size: 0.8rem; }
+            .instructions { font-size: 0.9rem; }
+        }
+
+        /* Горизонтальная ориентация на мобильных устройствах */
+        @media (orientation: landscape) and (max-height: 600px) {
+            .game-container { min-height: 320px; }
+            .card { min-height: 300px; padding: 10px; }
+            .card-question { margin: 8px 0; font-size: 1.1rem; }
+            .letters-container { margin: 12px 0; gap: 5px; }
+            .question-mark-btn { margin: 8px auto; width: 60px; height: 60px; font-size: 2.2rem; }
+            .big-letter { font-size: 3.5rem; }
+            .poem { font-size: 0.8rem; margin-top: 8px; }
+            .letter-btn { width: 40px; height: 40px; font-size: 1.5rem; }
+        }
+
+        /* Высокие экраны планшетов */
+        @media (min-height: 800px) and (max-width: 1024px) {
+            .game-container { min-height: 400px; }
+            .card { min-height: 380px; }
+        }
+
+        .voice-controls {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            margin: 8px 0;
+        }
+
+        .voice-btn {
+            background-color: var(--light-color);
+            border: 2px solid var(--secondary-color);
+            border-radius: 25px;
+            padding: 6px 12px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            transition: all 0.3s;
+        }
+
+        .voice-btn:hover {
+            background-color: #FFE082;
+            transform: translateY(-2px);
+        }
+
+        .card-number {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background-color: var(--secondary-color);
+            color: white;
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+            font-weight: bold;
+            box-shadow: 0 2px 0 var(--accent-color);
+        }
+
+        @media (max-width: 768px) {
+            .card-number {
+                width: 32px;
+                height: 32px;
+                font-size: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-book-open"></i> Учим буквы русского алфавита</h1>
+            <div class="subtitle">Интерактивные флеш-карточки для первого класса</div>
+        </header>
+
+        <div class="progress-container">
+            <div class="progress-info">
+                <span>Прогресс:</span>
+                <span id="progress-text">0/33</span>
+            </div>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progress-fill"></div>
+                <div class="progress-slider" id="progress-slider"></div>
+            </div>
+        </div>
+
+        <div class="counter" id="counter">Выполнено верно: <span id="correct-count">0</span> из 33 букв</div>
+
+        <div class="game-container">
+            <!-- Карточка с инструкцией -->
+            <div class="card active" id="card-0">
+                <div class="card-number">0</div>
+                <div class="card-header">
+                    <h2 class="card-title">Инструкция к игре</h2>
+                </div>
+                <div class="card-content">
+                    <div class="instructions">
+                        <p><i class="fas fa-info-circle"></i> <strong>Как играть?</strong></p>
+                        <p>Послушай название буквы и выбери правильный вариант из четырёх букв.</p>
+                        <p>У тебя есть две попытки на каждую букву.</p>
+                        <p>Сумеешь ответить правильно с первой попытки, то получишь салют из звёздочек в конце игры!</p>
+                        <p>Пройди все 33 буквы русского алфавита.</p>
+                    </div>
+                    
+                    <div class="letters-container">
+                        <!-- Все буквы алфавита будут добавлены через JavaScript -->
+                    </div>
+                    
+                    <div class="voice-controls">
+                        <button class="voice-btn" id="listen-instruction">
+                            <i class="fas fa-volume-up"></i> Послушать инструкцию
+                        </button>
+                    </div>
+                </div>
+                <div class="controls">
+                    <button class="btn btn-primary" id="start-game">
+                        <i class="fas fa-play"></i> Начать игру
+                    </button>
+                </div>
+            </div>
+
+            <!-- Карточки с заданиями будут добавлены через JavaScript -->
+            <div id="cards-container"></div>
+
+            <!-- Экран с результатами -->
+            <div class="results-screen" id="results-screen">
+                <div class="stars-container" id="stars-container"></div>
+                <h2 class="results-title" id="results-title"></h2>
+                <div class="results-score" id="results-score"></div>
+                <div class="results-feedback" id="results-feedback"></div>
+                <div class="controls">
+                    <button class="btn btn-primary" id="restart-btn">
+                        <i class="fas fa-redo"></i> Начать заново
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <footer>
+            <p>Используйте наушники для лучшего восприятия озвучки</p>
+        </footer>
+    </div>
+
+    <script>
+        // Данные для игры
+        const alphabet = [
+            'А', 'Б', 'В', 'Г', 'Д', 'Е', 'Ё', 'Ж', 'З', 'И', 'Й', 
+            'К', 'Л', 'М', 'Н', 'О', 'П', 'Р', 'С', 'Т', 'У', 'Ф', 
+            'Х', 'Ц', 'Ч', 'Ш', 'Щ', 'Ъ', 'Ы', 'Ь', 'Э', 'Ю', 'Я'
+        ];
+
+        // Объект с правильным произношением букв
+        const letterPronunciation = {
+            'А': 'А',
+            'Б': 'Бэ',
+            'В': 'Вэ',
+            'Г': 'Гэ',
+            'Д': 'Дэ',
+            'Е': 'Е',
+            'Ё': 'Ё',
+            'Ж': 'Жэ',
+            'З': 'Зэ',
+            'И': 'И',
+            'Й': 'И краткое',
+            'К': 'Ка',
+            'Л': 'Эль',
+            'М': 'Эм',
+            'Н': 'Эн',
+            'О': 'О-О-О',
+            'П': 'Пэ',
+            'Р': 'Эр',
+            'С': 'Эс',
+            'Т': 'Тэ',
+            'У': 'У',
+            'Ф': 'Эф',
+            'Х': 'Ха',
+            'Ц': 'Цэ',
+            'Ч': 'Чэ',
+            'Ш': 'Ша',
+            'Щ': 'Ща',
+            'Ъ': 'Твёрдый знак',
+            'Ы': 'Ы-ы-ы-ы',
+            'Ь': 'Мягкий знак',
+            'Э': 'Э',
+            'Ю': 'Ю',
+            'Я': 'Я'
+        };
+
+        // Стихотворения с новым стихотворением для буквы Ю
+        const poems = [
+            "А – начало алфавита,\nТем она и знаменита.\nА узнать её легко:\nНоги ставит широко.",
+            "Буква Б, как бегемотик,\nНарисуем ей животик,\nКозырёк добавим выше:\nБуква Б у нас под крышей.",
+            "К палочке цифру три подставим.\nБукву В мы всем представим.",
+            "Аист на одной ноге\nНапоминает букву Г.",
+            "Д словно домик аккуратный\nС высокой крышею двуска́тной.",
+            "Вот наша лесенка сломалась,\nБуква Е у нас осталась.",
+            "«Е» и «Ё» - родные сестры.\nРазличать сестёр не просто.\nНо у буквы Ё две точки,\nСловно в лесенке гвоздо́чки.",
+            "Посмотри-ка: буква Жэ\nНа жука похожа,\nПотому что у неё\nШесть жучи́ных ножек.",
+            "На букву З посмотри:\nОна совсем как цифра три.",
+            "Буква И наискосок\nПримеряла поясок.\nСнизу вверх его тянула —\nК правой ножке пристегнула.",
+            "Чтобы Й не путать с «И»,\nСверху галочку пиши.",
+            "На прямую палочку\nСправа села галочка.\nТам поныне и сидит —\nБуквой К на нас глядит.",
+            "Две палочки вдруг наклонились,\nВ букву Л так превратились.",
+            "С мамой за руки мы встанем,\nИ на М похожи станем.",
+            "На букве Н я, как на лесенке,\nСижу и распеваю песенки.",
+            "Посмотри на колесо\nИ увидишь букву О.",
+            "На букву П влез озорник.\nОн вдруг решил, что П - турник.",
+            "Руку на бочок поставим\nИ на Р похожи станем.",
+            "Часть кружочка потерялась.\nБуква С у нас осталась.",
+            "Буква Т - как молоток,\nПосмотри, дружок – знаток.",
+            "У – сучок.\nВ любом лесу\nТы увидишь букву У.",
+            "Руки на бок поставим\nИ на Ф похожи станем.",
+            "Две палочки перекрестились,\nВ букву Х так превратились.",
+            "Буква Ц —\nСмотрите сами —\nКак скамейка\nВверх ногами.",
+            "Да, вы правильно решили:\nЧ мы пишем как четыре.",
+            "Букву Ш я написала:\nТри шеста и снизу шпала.",
+            "На расчёску Щ похожа.\nТри зубца всего? Ну что же!",
+            "\"Я на свете самый твёрдый!\"-\nТак сказал нам Ъ,\nА ещё он жутко гордый,\nНе смягчить его никак.",
+            "Вот топор, полено рядом,\nПолучилось то, что надо.\nПолучилась буква Ы\nВсе мы знать её должны.",
+            "Буква Р перевернулась\nМягким знаком обернулась.",
+            "Буква Э с открытым ртом,\nИ с большущим языком.",
+            "Взяли палочку и круг,\nПримостили рядом вдруг.\nПосередине — поясок,\nБукву Ю узнал, дружок?",
+            "Всем известно, буква Я\nСамая последняя.\nВ конце скромненько стоит,\nЗавершает алфавит."
+        ];
+
+        // Эмодзи
+        const emojis = [
+            "🔤", "🦛", "3️⃣", "🦩", "🏠", "🪜", "🌲", "🐞", "3️⃣", "👖", "✅",
+            "↘️", "🏕", "👩‍👦", "🎶", "🔄", "🤸", "💁", "🌀", "🔨", "🌳", "🧍",
+            "❌", "🐈", "4️⃣", "🚧", "💇", "💎", "🪓", "🔄", "😛", "🌎", "🏁"
+        ];
+
+        // Состояние игры
+        let gameState = {
+            currentCard: 0,
+            correctAnswers: 0,
+            attempts: {},
+            shuffledCards: [],
+            usedLetters: new Set(),
+            isSpeaking: false,
+            currentUtterance: null
+        };
+
+        // Инициализация игры
+        function initGame() {
+            // Создаем перемешанный список карточек (1-33)
+            gameState.shuffledCards = [...Array(33).keys()].map(i => i + 1);
+            shuffleArray(gameState.shuffledCards);
+            
+            // Сбрасываем состояние
+            gameState.currentCard = 0;
+            gameState.correctAnswers = 0;
+            gameState.attempts = {};
+            gameState.usedLetters = new Set();
+            gameState.isSpeaking = false;
+            gameState.currentUtterance = null;
+            
+            // Обновляем счетчик
+            updateCounter();
+            
+            // Скрываем экран результатов
+            document.getElementById('results-screen').classList.remove('active');
+            
+            // Показываем карточку с инструкцией
+            showCard(0);
+            
+            // Создаем карточки с заданиями
+            createCards();
+            
+            // Добавляем все буквы на карточку с инструкцией
+            const instructionLettersContainer = document.querySelector('#card-0 .letters-container');
+            instructionLettersContainer.innerHTML = '';
+            
+            alphabet.forEach((letter, index) => {
+                const letterBtn = document.createElement('button');
+                letterBtn.className = 'letter-btn';
+                letterBtn.textContent = letter;
+                letterBtn.style.setProperty('--i', index);
+                letterBtn.disabled = true;
+                instructionLettersContainer.appendChild(letterBtn);
+            });
+        }
+
+        // Создание карточек с заданиями
+        function createCards() {
+            const cardsContainer = document.getElementById('cards-container');
+            cardsContainer.innerHTML = '';
+            
+            gameState.shuffledCards.forEach((cardNumber, index) => {
+                const originalIndex = cardNumber - 1;
+                const card = document.createElement('div');
+                card.className = 'card';
+                card.id = `card-${index + 1}`;
+                
+                // Получаем 3 случайные неправильные буквы
+                const wrongLetters = getWrongLetters(originalIndex);
+                // Создаем массив из 4 букв (1 правильная + 3 неправильных) и перемешиваем
+                const allLetters = [alphabet[originalIndex], ...wrongLetters];
+                shuffleArray(allLetters);
+                
+                card.innerHTML = `
+                    <div class="card-number">${index + 1}/33</div>
+                    <div class="card-header">
+                        <h2 class="card-title">Задание ${index + 1}</h2>
+                        <div class="card-question">Какая буква спряталась?</div>
+                    </div>
+                    <div class="card-content">
+                        <button class="question-mark-btn" data-letter="${alphabet[originalIndex]}" data-index="${originalIndex}">
+                            <i class="fas fa-question"></i>
+                        </button>
+                        <div class="letter-result" id="result-${index + 1}">
+                            <div class="big-letter">${alphabet[originalIndex]}</div>
+                            <div class="letter-image">${emojis[originalIndex]}</div>
+                            <div class="poem">${poems[originalIndex]}</div>
+                        </div>
+                        <div class="letters-container" id="letters-${index + 1}">
+                            ${allLetters.map(letter => `
+                                <button class="letter-btn" data-letter="${letter}">${letter}</button>
+                            `).join('')}
+                        </div>
+                        <div class="attempts" id="attempts-${index + 1}">Осталось попыток: 2</div>
+                    </div>
+                    <div class="controls">
+                        <button class="btn btn-secondary" id="listen-again-${index + 1}">
+                            <i class="fas fa-volume-up"></i> Послушать ещё раз
+                        </button>
+                        <button class="btn btn-primary" id="next-${index + 1}" disabled>
+                            <i class="fas fa-arrow-right"></i> Следующее задание
+                        </button>
+                    </div>
+                `;
+                
+                cardsContainer.appendChild(card);
+                
+                // Добавляем обработчики событий после создания карточки
+                setTimeout(() => {
+                    const questionBtn = card.querySelector('.question-mark-btn');
+                    const letterBtns = card.querySelectorAll('.letter-btn');
+                    const nextBtn = card.querySelector(`#next-${index + 1}`);
+                    const listenAgainBtn = card.querySelector(`#listen-again-${index + 1}`);
+                    
+                    questionBtn.addEventListener('click', function() {
+                        speakLetter(this.dataset.letter, this.dataset.index);
+                        this.classList.add('clicked');
+                    });
+                    
+                    letterBtns.forEach(btn => {
+                        btn.addEventListener('click', function() {
+                            handleLetterClick(this, index + 1, originalIndex);
+                        });
+                    });
+                    
+                    nextBtn.addEventListener('click', function() {
+                        showCard(index + 2);
+                    });
+                    
+                    listenAgainBtn.addEventListener('click', function() {
+                        const resultElement = document.getElementById(`result-${index + 1}`);
+                        if (resultElement && resultElement.style.display === 'flex') {
+                            // Если уже показан результат, читаем стихотворение
+                            speakPoem(originalIndex, index + 1);
+                        } else {
+                            // Иначе читаем букву
+                            speakLetter(alphabet[originalIndex], originalIndex);
+                        }
+                    });
+                }, 0);
+            });
+        }
+
+        // Получение 3 неправильных букв для задания
+        function getWrongLetters(correctIndex) {
+            const wrongLetters = [];
+            const availableLetters = alphabet.filter((_, index) => index !== correctIndex);
+            
+            // Выбираем 3 случайные неправильные буквы
+            while (wrongLetters.length < 3) {
+                const randomIndex = Math.floor(Math.random() * availableLetters.length);
+                const letter = availableLetters[randomIndex];
+                
+                if (!wrongLetters.includes(letter)) {
+                    wrongLetters.push(letter);
+                }
+            }
+            
+            return wrongLetters;
+        }
+
+        // Обработка клика по букве
+        function handleLetterClick(button, cardId, correctIndex) {
+            const cardElement = document.getElementById(`card-${cardId}`);
+            const attemptsElement = document.getElementById(`attempts-${cardId}`);
+            const nextBtn = document.getElementById(`next-${cardId}`);
+            const questionBtn = cardElement.querySelector('.question-mark-btn');
+            const resultElement = document.getElementById(`result-${cardId}`);
+            const letterBtns = cardElement.querySelectorAll('.letter-btn');
+            
+            const selectedLetter = button.dataset.letter;
+            const correctLetter = alphabet[correctIndex];
+            
+            // Инициализируем счетчик попыток для этой карточки
+            if (!gameState.attempts[cardId]) {
+                gameState.attempts[cardId] = 2;
+            }
+            
+            // Уменьшаем количество попыток
+            gameState.attempts[cardId]--;
+            
+            // Проверяем ответ
+            if (selectedLetter === correctLetter) {
+                // Правильный ответ
+                button.classList.add('correct');
+                
+                // Показываем результат
+                questionBtn.style.display = 'none';
+                resultElement.style.display = 'flex';
+                
+                // Делаем кнопку "Следующее задание" неактивной до окончания озвучки
+                nextBtn.disabled = true;
+                
+                // Отключаем все кнопки с буквами
+                letterBtns.forEach(btn => {
+                    btn.disabled = true;
+                    if (btn !== button) {
+                        btn.classList.add('disabled');
+                    }
+                });
+                
+                // Озвучиваем стихотворение
+                speakPoem(correctIndex, cardId);
+                
+                // Увеличиваем счетчик правильных ответов, если это первая попытка
+                if (gameState.attempts[cardId] === 1) {
+                    gameState.correctAnswers++;
+                    updateCounter();
+                }
+                
+                // Добавляем букву в использованные
+                gameState.usedLetters.add(correctLetter);
+            } else {
+                // Неправильный ответ
+                button.classList.add('wrong');
+                button.disabled = true;
+                
+                // Если попытки закончились
+                if (gameState.attempts[cardId] <= 0) {
+                    // Показываем правильный ответ
+                    questionBtn.style.display = 'none';
+                    resultElement.style.display = 'flex';
+                    
+                    // Делаем кнопку "Следующее задание" неактивной до окончания озвучки
+                    nextBtn.disabled = true;
+                    
+                    // Отключаем все кнопки с буквами
+                    letterBtns.forEach(btn => {
+                        btn.disabled = true;
+                        if (btn.dataset.letter === correctLetter) {
+                            btn.classList.add('correct');
+                        } else if (btn !== button) {
+                            btn.classList.add('disabled');
+                        }
+                    });
+                    
+                    // Озвучиваем стихотворение
+                    speakPoem(correctIndex, cardId);
+                }
+            }
+            
+            // Обновляем счетчик попыток
+            attemptsElement.textContent = `Осталось попыток: ${Math.max(0, gameState.attempts[cardId])}`;
+            
+            // Проверяем, закончилась ли игра
+            if (cardId === 33) {
+                nextBtn.textContent = 'Завершить игру';
+                nextBtn.innerHTML = '<i class="fas fa-flag-checkered"></i> Завершить игру';
+                
+                nextBtn.addEventListener('click', function() {
+                    showResults();
+                });
+            }
+        }
+
+        // Функция для озвучки стихотворения с правильным ударением
+        function speakPoem(index, cardId) {
+            // Останавливаем текущую озвучку, если она есть
+            if (gameState.currentUtterance) {
+                speechSynthesis.cancel();
+                gameState.isSpeaking = false;
+            }
+            
+            let poemText = poems[index];
+            
+            // Для буквы "Ш" - правильное ударение в слове "шпала"
+            if (index === 25) { // Буква Ш
+                poemText = poemText.replace("шпала", "шпáла");
+            }
+            
+            // Для буквы "Ц" - правильное ударение в слове "смотрите"
+            if (index === 23) { // Буква Ц
+                poemText = poemText.replace("Смотрите", "СмотрИте");
+            }
+            
+            // Устанавливаем флаг, что идет озвучка
+            gameState.isSpeaking = true;
+            
+            const utterance = new SpeechSynthesisUtterance(poemText);
+            utterance.lang = 'ru-RU';
+            utterance.rate = 0.85; // Чуть медленнее для четкости
+            utterance.pitch = 1.0;
+            utterance.volume = 1;
+            
+            // Пытаемся найти мужской голос
+            const voices = speechSynthesis.getVoices();
+            const maleVoice = voices.find(voice => 
+                voice.lang === 'ru-RU' && voice.name.toLowerCase().includes('male')
+            );
+            
+            if (maleVoice) {
+                utterance.voice = maleVoice;
+            }
+            
+            // Сохраняем текущую озвучку
+            gameState.currentUtterance = utterance;
+            
+            // Когда озвучка закончится
+            utterance.onend = function() {
+                gameState.isSpeaking = false;
+                gameState.currentUtterance = null;
+                
+                // Показываем кнопку "Следующее задание"
+                const nextBtn = document.getElementById(`next-${cardId}`);
+                
+                if (nextBtn) {
+                    nextBtn.disabled = false;
+                }
+            };
+            
+            utterance.onerror = function() {
+                gameState.isSpeaking = false;
+                gameState.currentUtterance = null;
+                
+                // В случае ошибки все равно показываем кнопку
+                const nextBtn = document.getElementById(`next-${cardId}`);
+                
+                if (nextBtn) {
+                    nextBtn.disabled = false;
+                }
+            };
+            
+            speechSynthesis.speak(utterance);
+        }
+
+        // Показать карточку
+        function showCard(cardIndex) {
+            // Останавливаем текущую озвучку при переходе на другую карточку
+            if (gameState.isSpeaking && gameState.currentUtterance) {
+                speechSynthesis.cancel();
+                gameState.isSpeaking = false;
+                gameState.currentUtterance = null;
+            }
+            
+            // Скрываем все карточки
+            document.querySelectorAll('.card').forEach(card => {
+                card.classList.remove('active');
+            });
+            
+            // Показываем нужную карточку
+            const cardToShow = document.getElementById(`card-${cardIndex}`);
+            if (cardToShow) {
+                cardToShow.classList.add('active');
+                gameState.currentCard = cardIndex;
+                
+                // Прокручиваем к началу карточки
+                cardToShow.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            } else {
+                // Если карточки нет, значит игра закончилась
+                showResults();
+            }
+        }
+
+        // Показать результаты
+        function showResults() {
+            const resultsScreen = document.getElementById('results-screen');
+            const resultsTitle = document.getElementById('results-title');
+            const resultsScore = document.getElementById('results-score');
+            const resultsFeedback = document.getElementById('results-feedback');
+            
+            // Определяем результат
+            let title = '';
+            let feedback = '';
+            
+            if (gameState.correctAnswers === 33) {
+                title = 'Отлично!';
+                feedback = 'Молодец! Буквы знаешь! Ты настоящий чемпион алфавита!';
+                createStarsAnimation();
+            } else if (gameState.correctAnswers >= 25) {
+                title = 'Хорошо!';
+                feedback = 'Ты хорошо знаешь буквы! Ещё немного практики и будет идеально!';
+                createStarsAnimation();
+            } else if (gameState.correctAnswers >= 17) {
+                title = 'Надо еще повторить!';
+                feedback = 'Ты знаешь многие буквы, но некоторые нужно повторить. Попробуй ещё раз!';
+            } else {
+                title = 'Не ленись, тренируйся!';
+                feedback = 'Попробуй ещё раз! Ты обязательно выучишь все буквы!';
+            }
+            
+            // Устанавливаем результаты с новой формулировкой
+            resultsTitle.textContent = title;
+            resultsScore.textContent = `Из 33 букв верно ${gameState.correctAnswers}`;
+            resultsFeedback.textContent = feedback;
+            
+            // Показываем экран результатов
+            resultsScreen.classList.add('active');
+            
+            // Озвучиваем результат с задержкой
+            setTimeout(() => {
+                speakText(`Игра окончена! ${title} ${feedback} Из 33 букв верно ${gameState.correctAnswers}.`);
+            }, 1000);
+        }
+
+        // Создание анимации звездочек (разноцветные звезды)
+        function createStarsAnimation() {
+            const starsContainer = document.getElementById('stars-container');
+            starsContainer.innerHTML = '';
+            
+            // Цвета для разноцветных звезд
+            const starColors = ['#FFD700', '#FF6B6B', '#4ECDC4', '#FFA726', '#AB47BC', '#42A5F5', '#66BB6A', '#EF5350'];
+            
+            // Создаем 40 разноцветных звездочек
+            for (let i = 0; i < 40; i++) {
+                const star = document.createElement('div');
+                star.className = 'star';
+                star.innerHTML = '✦';
+                
+                // Случайный цвет
+                const color = starColors[Math.floor(Math.random() * starColors.length)];
+                star.style.color = color;
+                
+                // Случайная позиция
+                const x = Math.random() * 100;
+                const y = Math.random() * 100;
+                
+                // Случайный размер
+                const size = Math.random() * 1.5 + 1;
+                
+                // Случайная задержка
+                const delay = Math.random() * 2;
+                
+                // Случайная длительность анимации
+                const duration = Math.random() * 2 + 1.5;
+                
+                star.style.left = `${x}%`;
+                star.style.top = `${y}%`;
+                star.style.fontSize = `${size}rem`;
+                star.style.animation = `starAnimation ${duration}s ease ${delay}s infinite`;
+                
+                starsContainer.appendChild(star);
+            }
+            
+            // Добавляем CSS для анимации звезд
+            if (!document.getElementById('star-animation-style')) {
+                const style = document.createElement('style');
+                style.id = 'star-animation-style';
+                style.textContent = `
+                    @keyframes starAnimation {
+                        0% { opacity: 0; transform: translate(0, 0) rotate(0deg) scale(0.5); }
+                        10% { opacity: 1; transform: translate(0, 0) rotate(0deg) scale(1); }
+                        90% { opacity: 1; }
+                        100% { opacity: 0; transform: translate(${Math.random() * 80 - 40}px, ${Math.random() * 80 - 40}px) rotate(360deg) scale(0.5); }
+                    }
+                `;
+                document.head.appendChild(style);
+            }
+        }
+
+        // Обновление счетчика и прогресс-бара
+        function updateCounter() {
+            const correctCount = gameState.correctAnswers;
+            const progressPercentage = (correctCount / 33) * 100;
+            
+            document.getElementById('correct-count').textContent = correctCount;
+            document.getElementById('progress-text').textContent = `${correctCount}/33`;
+            document.getElementById('progress-fill').style.width = `${progressPercentage}%`;
+            document.getElementById('progress-slider').style.left = `${progressPercentage}%`;
+        }
+
+        // Озвучка текста
+        function speakText(text) {
+            if ('speechSynthesis' in window) {
+                // Останавливаем любую текущую речь
+                speechSynthesis.cancel();
+                
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.lang = 'ru-RU';
+                utterance.rate = 0.85; // Немного медленнее для четкости
+                utterance.pitch = 1.0;
+                utterance.volume = 1;
+                
+                // Пытаемся найти мужской голос
+                const voices = speechSynthesis.getVoices();
+                const maleVoice = voices.find(voice => 
+                    voice.lang === 'ru-RU' && voice.name.toLowerCase().includes('male')
+                );
+                
+                if (maleVoice) {
+                    utterance.voice = maleVoice;
+                }
+                
+                speechSynthesis.speak(utterance);
+            } else {
+                alert('Ваш браузер не поддерживает озвучку текста. Пожалуйста, используйте современный браузер.');
+            }
+        }
+
+        // Озвучка буквы с правильным произношением
+        function speakLetter(letter, index) {
+            // Останавливаем текущую озвучку, если она есть
+            if (gameState.currentUtterance) {
+                speechSynthesis.cancel();
+                gameState.isSpeaking = false;
+                gameState.currentUtterance = null;
+            }
+            
+            const pronunciation = letterPronunciation[letter] || letter;
+            
+            // Особые настройки для буквы "М" - громкое и четкое произношение
+            let volume = 1.0;
+            let rate = 0.85;
+            
+            // Для буквы "М" увеличиваем громкость и замедляем речь для четкости
+            if (letter === 'М') {
+                volume = 1.2; // Немного громче
+                rate = 0.8; // Немного медленнее для четкости
+            }
+            
+            const utterance = new SpeechSynthesisUtterance(`Буква... ${pronunciation}`);
+            utterance.lang = 'ru-RU';
+            utterance.rate = rate;
+            utterance.pitch = 1.0;
+            utterance.volume = volume;
+            
+            // Пытаемся найти мужской голос
+            const voices = speechSynthesis.getVoices();
+            const maleVoice = voices.find(voice => 
+                voice.lang === 'ru-RU' && voice.name.toLowerCase().includes('male')
+            );
+            
+            if (maleVoice) {
+                utterance.voice = maleVoice;
+            }
+            
+            speechSynthesis.speak(utterance);
+        }
+
+        // Перемешивание массива
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+
+        // Инициализация при загрузке страницы
+        document.addEventListener('DOMContentLoaded', function() {
+            // Инициализируем игру
+            initGame();
+            
+            // Обработчик для кнопки "Начать игру"
+            document.getElementById('start-game').addEventListener('click', function() {
+                showCard(1);
+            });
+            
+            // Обработчик для кнопки "Послушать инструкцию"
+            document.getElementById('listen-instruction').addEventListener('click', function() {
+                speakText('Как играть? Послушай название буквы и выбери правильный вариант из четырёх букв. У тебя есть две попытки на каждую букву. Сумеешь ответить правильно с первой попытки, то получишь салют из звёздочек в конце игры! Пройди все 33 буквы');
+            });
+            
+            // Обработчик для кнопки "Начать заново"
+            document.getElementById('restart-btn').addEventListener('click', function() {
+                initGame();
+            });
+            
+            // Инициализируем голоса для синтеза речи
+            if ('speechSynthesis' in window) {
+                speechSynthesis.getVoices();
+                
+                // Некоторые браузеры требуют события для загрузки голосов
+                window.speechSynthesis.onvoiceschanged = function() {
+                    console.log('Голоса загружены');
+                };
+            }
+        });
+    </script>
+</body>
+</html>
